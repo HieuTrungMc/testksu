@@ -128,8 +128,13 @@ jobs:
     needs: [generate-key, resolve-custom-cert, compute-version]
     uses: ./.github/workflows/build-lkm.yml
     with:
-      expected_size: ${{ needs.generate-key.outputs.expected_size || needs.resolve-custom-cert.outputs.custom_size || '' }}
-      expected_hash: ${{ needs.generate-key.outputs.expected_hash || needs.resolve-custom-cert.outputs.custom_hash || '' }}
+      # Job outputs derived from repository secrets are suppressed by Actions
+      # ("Skip output ... since it may contain secret"), so the production LKM
+      # cert must be passed as a literal.  These are public certificate
+      # properties, not key material.
+      package_name: me.inkdye.vivoksu
+      expected_size: ${{ needs.generate-key.outputs.expected_size || '0x0320' }}
+      expected_hash: ${{ needs.generate-key.outputs.expected_hash || 'eaed3b5aa02b7a256940223ccfdecf24d90729a3207a5c845b8c0f51ad00050c' }}
       ksu_version: ${{ needs.compute-version.outputs.ksu_version }}
     secrets: inherit
 
@@ -378,3 +383,5 @@ jobs:
             pip3 install telethon
             python3 $GITHUB_WORKSPACE/scripts/ksubot.py $APK
           fi
+
+# CI trigger: rebuild manager + LKM + ksud for vivoksu 32724
